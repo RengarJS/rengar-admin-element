@@ -8,7 +8,7 @@
         }"
         class="app-layout-header"
       >
-        <AppHeader :show-logo="true" :show-aside-control="showAsideControl">
+        <AppHeader :show-logo="true" :show-aside-control="false">
           <SysMenu
             v-if="isPc"
             :inverted="userConfig.invertedHeader"
@@ -80,11 +80,6 @@ const layoutContentStyle = computed(() => {
 })
 
 const menuStore = useMenuStore()
-
-const showAsideControl = computed(() => {
-  if (!isPc.value) return false
-  return true
-})
 </script>
 
 <style scoped></style>
