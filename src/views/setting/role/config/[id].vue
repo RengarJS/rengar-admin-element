@@ -1,29 +1,33 @@
 <template>
   <div class="max-w-[600px]">
-    <NSpin :show="menuLoading">
-      <NCard title="菜单管理" size="small">
-        <template #header-extra>
-          <NButton v-role="'btn0014'" type="primary" :loading="saveLoading" @click="handleSave"> 保存 </NButton>
+    <div v-loading="menuLoading">
+      <ElCard>
+        <template #header>
+          <div class="flex items-center justify-between gap-2">
+            <span>菜单管理</span>
+            <ElButton v-role="'btn0014'" type="primary" :loading="saveLoading" @click="handleSave"> 保存 </ElButton>
+          </div>
         </template>
 
         <div class="my-4">
-          <NInput v-model:value="pattern" placeholder="搜索菜单" />
+          <ElInput v-model="pattern" placeholder="搜索菜单" />
         </div>
 
-        <NTree
-          v-model:checked-keys="checkedKeys"
-          :data="menuTree"
+        <ElTree
           ref="treeRef"
-          :pattern="pattern"
-          label-field="name"
-          key-field="id"
-          checkable
-          cascade
-          block-line
-          :show-irrelevant-nodes="true"
-        />
-      </NCard>
-    </NSpin>
+          :data="menuTree"
+          node-key="id"
+          :props="{ label: 'name', children: 'children' }"
+          show-checkbox
+          :expand-on-click-node="false"
+          @check="handleCheck"
+        >
+          <template #default="{ data }">
+            <span :class="{ 'text-primary font-semibold': matchesTreeName(data.name, pattern) }">{{ data.name }}</span>
+          </template>
+        </ElTree>
+      </ElCard>
+    </div>
   </div>
 </template>
 
@@ -32,7 +36,8 @@ import { menuButtonEnabledTreeApi } from '@/api/setting/menu'
 import { roleConfigApi, roleConfigDetailApi } from '@/api/setting/role'
 import { to } from 'await-to-js'
 import { ref } from 'vue'
-import type { TreeInst } from 'naive-ui'
+import type { TreeInstance } from 'element-plus'
+import { expandTreeMatches, matchesTreeName } from '@/utils/tree'
 
 definePage({
   meta: {
@@ -51,7 +56,7 @@ const menuTree = ref<Api.Setting.MenuTree[]>([])
 const menuLoading = ref(false)
 const saveLoading = ref(false)
 const pattern = ref('')
-const treeRef = ref<TreeInst | null>(null)
+const treeRef = ref<TreeInstance | null>(null)
 
 // ====== 工具函数：从原始 ID 列表中提取「叶子节点 ID」======
 function extractLeafIds(nodes: Api.Setting.MenuTree[], rawIdSet: Set<number>): number[] {
@@ -87,16 +92,24 @@ async function getMenuTree() {
   menuTree.value = tree
 
   // ✅ 关键：只保留叶子节点用于初始化 checkedKeys
-  // 这样 NTree 才能正确计算父节点的半选/全选状态
+  // 由树组件计算父节点的半选和全选状态。
   checkedKeys.value = extractLeafIds(tree, new Set(menuIds))
+  await nextTick()
+  treeRef.value?.setCheckedKeys(checkedKeys.value)
 }
 
 getMenuTree()
 
+watch(pattern, (value) => expandTreeMatches(treeRef.value, menuTree.value, value))
+
+function handleCheck(_node: Api.Setting.MenuTree, state: { checkedKeys: (string | number)[] }) {
+  checkedKeys.value = state.checkedKeys.map(Number)
+}
+
 // ====== 保存逻辑：直接提交当前 checkedKeys（含父子）======
 async function handleSave() {
   saveLoading.value = true
-  const halfIds = treeRef.value!.getIndeterminateData().keys as number[]
+  const halfIds = treeRef.value!.getHalfCheckedKeys().map(Number)
   const [err] = await to(
     roleConfigApi({
       id,

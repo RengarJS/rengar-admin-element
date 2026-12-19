@@ -6,7 +6,7 @@
 definePage({
   meta: {
     title: '外部链接',
-    href: 'https://www.naiveui.com/zh-CN/os-theme',
+    href: 'https://element-plus.org/zh-CN/guide/dark-mode.html',
     order: 2,
   },
 })

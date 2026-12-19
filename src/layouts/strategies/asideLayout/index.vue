@@ -1,13 +1,12 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayoutSider
+  <div class="app-layout flex h-screen">
+    <aside
       v-if="isPc"
-      :inverted="userConfig.invertedAside"
-      :width="userConfig.asideWidth"
-      bordered
-      collapse-mode="width"
-      :collapsed="systemConfig.asideCollapse"
-      :collapsed-width="systemConfig.asideCollapseWidth"
+      :class="{ 'app-layout-inverted': userConfig.invertedAside }"
+      :style="{
+        width: numberToPx(systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : userConfig.asideWidth),
+      }"
+      class="app-layout-aside"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -27,56 +26,50 @@
           />
         </div>
       </div>
-    </NLayoutSider>
-    <NLayout>
-      <NLayoutHeader
-        :inverted="userConfig.invertedHeader"
-        bordered
+    </aside>
+    <div class="app-layout">
+      <div
+        :class="{ 'app-layout-inverted': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
+        class="app-layout-header"
       >
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </div>
+      <div
         v-if="userConfig.showTabs"
-        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
+        class="app-layout-header"
       >
         <AppTabs />
-      </NLayoutHeader>
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
-        :content-style="{
-          height: '100%',
-        }"
-        position="absolute"
+      </div>
+      <main
+        class="app-layout-content"
         :style="layoutContentStyle"
         :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </main>
+      <footer
         v-if="userConfig.showFooter"
-        bordered
-        position="absolute"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
+        class="app-layout-footer"
       >
         <AppFooter />
-      </NLayoutFooter>
-    </NLayout>
+      </footer>
+    </div>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </div>
 </template>
 
 <script setup lang="ts">

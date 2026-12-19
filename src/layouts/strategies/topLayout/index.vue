@@ -1,12 +1,12 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayout>
-      <NLayoutHeader
-        :inverted="userConfig.invertedHeader"
-        bordered
+  <div class="app-layout flex h-screen">
+    <div class="app-layout">
+      <div
+        :class="{ 'app-layout-inverted': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
+        class="app-layout-header"
       >
         <AppHeader :show-logo="true" :show-aside-control="showAsideControl">
           <SysMenu
@@ -18,45 +18,39 @@
           >
           </SysMenu>
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </div>
+      <div
         v-if="userConfig.showTabs"
-        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
+        class="app-layout-header"
       >
         <AppTabs />
-      </NLayoutHeader>
+      </div>
 
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
-        :content-style="{
-          height: '100%',
-        }"
-        position="absolute"
+      <main
+        class="app-layout-content"
         :style="layoutContentStyle"
         :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </main>
+      <footer
         v-if="userConfig.showFooter"
-        bordered
-        position="absolute"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
+        class="app-layout-footer"
       >
         <AppFooter />
-      </NLayoutFooter>
-    </NLayout>
+      </footer>
+    </div>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobileDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </div>
 </template>
 
 <script setup lang="ts">

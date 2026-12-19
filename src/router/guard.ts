@@ -48,7 +48,8 @@ export function setupGlobalRouterGuard(router: Router) {
 
   router.afterEach((to, _from, failure) => {
     if (!failure) keepAliveStore.registerPage(to)
-    window.$loadingBar?.finish()
+    if (failure) window.$loadingBar?.error()
+    else window.$loadingBar?.finish()
   })
 
   router.onError(() => {

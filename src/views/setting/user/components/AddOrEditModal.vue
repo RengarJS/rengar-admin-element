@@ -1,50 +1,62 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="dialog"
+  <ElDialog
+    append-to-body
+    v-model="show"
     :title="record ? '编辑用户' : '新增用户'"
-    positive-text="确定"
-    negative-text="取消"
-    :loading
-    @after-enter="handleOpen"
-    @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    @opened="handleOpen"
+    @closed="handleClose"
+    width="min(480px, 92vw)"
+    :show-close="!loading"
+    :close-on-click-modal="!loading"
+    :close-on-press-escape="!loading"
   >
-    <NForm ref="formRef" :model="formData" :rules class="my-8" size="small" label-placement="left" label-width="auto">
-      <NFormItem label="账户名" path="username">
-        <NInput v-model:value="formData.username" placeholder="账户名" />
-      </NFormItem>
-      <NFormItem v-if="!record" label="密码" path="password">
-        <NInput v-model:value="formData.password" placeholder="密码" />
-      </NFormItem>
-      <NFormItem v-if="!record" label="确认密码" path="confirmPassword">
-        <NInput v-model:value="formData.confirmPassword" placeholder="确认密码" />
-      </NFormItem>
-      <NFormItem label="角色绑定" path="roleIds">
-        <NSelect
-          v-model:value="formData.roleIds"
+    <ElForm
+      @submit.prevent
+      ref="formRef"
+      :model="formData"
+      :rules
+      class="my-8"
+      size="small"
+      label-position="left"
+      label-width="auto"
+    >
+      <ElFormItem label="账户名" prop="username">
+        <ElInput v-model="formData.username" placeholder="账户名" />
+      </ElFormItem>
+      <ElFormItem v-if="!record" label="密码" prop="password">
+        <ElInput v-model="formData.password" placeholder="密码" />
+      </ElFormItem>
+      <ElFormItem v-if="!record" label="确认密码" prop="confirmPassword">
+        <ElInput v-model="formData.confirmPassword" placeholder="确认密码" />
+      </ElFormItem>
+      <ElFormItem label="角色绑定" prop="roleIds">
+        <ElSelect
+          v-model="formData.roleIds"
           :options="roleList"
           multiple
-          label-field="name"
-          value-field="id"
+          :props="{ label: 'name', value: 'id' }"
           placeholder="请绑定角色"
         />
-      </NFormItem>
-      <NFormItem label="状态" path="status">
-        <NRadioGroup v-model:value="formData.status">
-          <NRadio :value="1">启用</NRadio>
-          <NRadio :value="0">禁用</NRadio>
-        </NRadioGroup>
-      </NFormItem>
-    </NForm>
-  </NModal>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio :value="1">启用</ElRadio>
+          <ElRadio :value="0">禁用</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
+    <template #footer>
+      <ElButton :disabled="loading" @click="show = false">取消</ElButton>
+      <ElButton type="primary" :loading="loading" @click="handleSubmit">确定</ElButton>
+    </template>
+  </ElDialog>
 </template>
 
 <script setup lang="tsx">
 import { userAddApi, userEditApi, userDetailApi } from '@/api/setting/user'
 import { roleListEnabledApi } from '@/api/setting/role'
 
-import { type FormRules, type FormInst } from 'naive-ui'
+import { type FormRules, type FormInstance } from 'element-plus'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {
@@ -65,11 +77,11 @@ const formData = ref<Recordable>({
   roleIds: [],
 })
 
-const formRef = useTemplateRef<FormInst>('formRef')
+const formRef = useTemplateRef<FormInstance>('formRef')
 const rules: FormRules = {
-  username: [{ required: true, message: '请输入账户名', trigger: ['blur', 'input'] }],
-  password: [{ required: true, message: '请输入密码', trigger: ['blur', 'input'] }],
-  confirmPassword: [{ required: true, message: '请输入确认密码', trigger: ['blur', 'input'] }],
+  username: [{ required: true, message: '请输入账户名', trigger: ['blur', 'change'] }],
+  password: [{ required: true, message: '请输入密码', trigger: ['blur', 'change'] }],
+  confirmPassword: [{ required: true, message: '请输入确认密码', trigger: ['blur', 'change'] }],
   roleIds: [{ required: true, type: 'array', message: '请绑定角色', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '请选择状态', type: 'number', trigger: ['blur', 'change'] }],
 }
@@ -100,13 +112,13 @@ async function getDetail() {
 }
 
 function handleClose() {
-  for (const key in formData.value) {
-    formData.value[key] = null
-  }
+  formData.value = { username: '', status: 1, roleIds: [] }
+  formRef.value?.clearValidate()
 }
 
 const loading = ref(false)
 async function handleSubmit() {
+  if (loading.value) return
   const [validErr] = await to(formRef.value!.validate())
   if (validErr) return false
   loading.value = true
@@ -117,6 +129,7 @@ async function handleSubmit() {
   if (err) return
   window.$message?.success(`${record ? '编辑' : '新增'}成功`)
   emit('success')
+  show.value = false
   return true
 }
 </script>

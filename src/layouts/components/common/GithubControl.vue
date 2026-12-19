@@ -1,12 +1,13 @@
 <template>
-  <NTooltip v-if="appStore.isPc" placement="bottom">
-    <template #trigger>
-      <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="jumpToGithub">
-        <IMdiGithub></IMdiGithub>
-      </div>
+  <ElTooltip v-if="appStore.isPc" placement="bottom">
+    <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="jumpToGithub">
+      <IMdiGithub></IMdiGithub>
+    </div>
+
+    <template #content>
+      <span>github</span>
     </template>
-    <span>github</span>
-  </NTooltip>
+  </ElTooltip>
   <div v-else class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="jumpToGithub">
     <IMdiGithub></IMdiGithub>
   </div>

@@ -1,4 +1,11 @@
-import { getPageKey, getPageRecord, hasNoLayout, hasRouteRoles, traverseRoutes } from '@/router/utils'
+import {
+  getPageKey,
+  getPageRecord,
+  hasNoLayout,
+  hasRouteRoles,
+  resolveLegacyDocumentPath,
+  traverseRoutes,
+} from '@/router/utils'
 import { routeTree } from '@/router/route-tree'
 import type { RouteLocationNormalized } from 'vue-router'
 import { useAuthStore } from './auth'
@@ -101,7 +108,7 @@ export const useTabStore = defineStore(
       // 标签页的 fullPath 是跨版本稳定的定位信息，重新解析即可获得官方路由名称。
       const tabs = fixedTabs.map((tab) => ({ ...tab }))
       for (const oldTab of tabsList.value) {
-        const resolved = router.resolve(oldTab.fullPath)
+        const resolved = router.resolve(resolveLegacyDocumentPath(oldTab.fullPath))
         const tab = createTab(resolved)
         if (!tab) continue
         const multipleTab = getPageRecord(resolved)?.meta.multipleTab

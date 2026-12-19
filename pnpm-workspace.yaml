@@ -12,3 +12,4 @@ allowBuilds:
   vue-demi: true
 minimumReleaseAgeExclude:
   - vue-router@5.7.5
+  - element-plus@2.14.10

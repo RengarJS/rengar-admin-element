@@ -1,5 +1,11 @@
 import { routeTree } from '@/router/route-tree'
-import { hasRouteRoles, normalizeRoutePath, resolveRoutePath, type MenuRoute } from '@/router/utils'
+import {
+  hasRouteRoles,
+  normalizeRoutePath,
+  resolveLegacyDocumentPath,
+  resolveRoutePath,
+  type MenuRoute,
+} from '@/router/utils'
 import { useAuthStore } from './auth'
 import type { RouteRecordRaw } from 'vue-router'
 
@@ -50,7 +56,9 @@ export const useMenuStore = defineStore(
       for (const item of searchHistoryMenus.value) {
         const legacyName = (item as MenuRoute & { name?: string }).name
         const menu = leaves.find(
-          (menu) => menu.path === item.path || (legacyName && menu.path.slice(1).replace(/\//g, '-') === legacyName),
+          (menu) =>
+            menu.path === resolveLegacyDocumentPath(item.path) ||
+            (legacyName && menu.path.slice(1).replace(/\//g, '-') === legacyName),
         )
         if (menu && !history.some((entry) => entry.path === menu.path)) history.push(menu)
       }

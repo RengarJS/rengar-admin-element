@@ -1,9 +1,9 @@
 export {}
 declare global {
   interface Window {
-    $loadingBar?: import('naive-ui').LoadingBarProviderInst
-    $dialog: import('naive-ui').DialogProviderInst
-    $message: import('naive-ui').MessageProviderInst
-    $notification: import('naive-ui').NotificationProviderInst
+    $loadingBar: import('@/utils/ui').LoadingBar
+    $dialog: typeof import('element-plus').ElMessageBox
+    $message: typeof import('element-plus').ElMessage
+    $notification: typeof import('element-plus').ElNotification
   }
 }

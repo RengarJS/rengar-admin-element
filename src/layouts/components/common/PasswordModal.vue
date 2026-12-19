@@ -1,25 +1,38 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="dialog"
-    positive-text="确定"
-    negative-text="取消"
-    :loading
+  <ElDialog
+    append-to-body
+    v-model="show"
     title="修改密码"
-    @positive-click="handleSubmit"
+    @closed="formRef?.resetFields()"
+    width="min(480px, 92vw)"
+    :show-close="!loading"
+    :close-on-click-modal="!loading"
+    :close-on-press-escape="!loading"
   >
-    <NForm :model="formValue" :rules label-placement="left" ref="formRef" label-width="auto" class="py-8">
-      <NFormItem path="oldPassword" label="旧密码">
-        <NInput v-model:value="formValue.oldPassword" type="password" placeholder="请输入旧密码" />
-      </NFormItem>
-      <NFormItem path="newPassword" label="新密码">
-        <NInput v-model:value="formValue.newPassword" type="password" placeholder="请输入新密码" />
-      </NFormItem>
-      <NFormItem path="confirmPassword" label="确认密码">
-        <NInput v-model:value="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
-      </NFormItem>
-    </NForm>
-  </NModal>
+    <ElForm
+      @submit.prevent
+      :model="formValue"
+      :rules
+      label-position="left"
+      ref="formRef"
+      label-width="auto"
+      class="py-8"
+    >
+      <ElFormItem prop="oldPassword" label="旧密码">
+        <ElInput v-model="formValue.oldPassword" type="password" placeholder="请输入旧密码" />
+      </ElFormItem>
+      <ElFormItem prop="newPassword" label="新密码">
+        <ElInput v-model="formValue.newPassword" type="password" placeholder="请输入新密码" />
+      </ElFormItem>
+      <ElFormItem prop="confirmPassword" label="确认密码">
+        <ElInput v-model="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
+      </ElFormItem>
+    </ElForm>
+    <template #footer>
+      <ElButton :disabled="loading" @click="show = false">取消</ElButton>
+      <ElButton type="primary" :loading="loading" @click="handleSubmit">确定</ElButton>
+    </template>
+  </ElDialog>
 </template>
 
 <script setup lang="ts">
@@ -28,7 +41,7 @@ import { to } from 'await-to-js'
 import { useRouterHook } from '@/hooks/router'
 import { useLoading } from '@/hooks/loading'
 import { useAuthStore } from '@/stores'
-import type { FormInst, FormRules } from 'naive-ui'
+import type { FormInstance, FormRules } from 'element-plus'
 
 const show = defineModel<boolean>('show', {
   required: true,
@@ -38,12 +51,12 @@ const rules: FormRules = {
   oldPassword: {
     required: true,
     message: '请输入旧密码',
-    trigger: ['blur', 'input'],
+    trigger: ['blur', 'change'],
   },
   newPassword: {
     required: true,
     message: '请输入新密码',
-    trigger: ['blur', 'input'],
+    trigger: ['blur', 'change'],
   },
   confirmPassword: {
     required: true,
@@ -56,7 +69,7 @@ const rules: FormRules = {
       }
       return true
     },
-    trigger: ['blur', 'input'],
+    trigger: ['blur', 'change'],
   },
 }
 
@@ -65,7 +78,7 @@ const formValue = reactive({
   newPassword: '',
   confirmPassword: '',
 })
-const formRef = useTemplateRef<FormInst>('formRef')
+const formRef = useTemplateRef<FormInstance>('formRef')
 
 const { loading, startLoading, endLoading } = useLoading()
 const { routerReplaceToLogin } = useRouterHook()
@@ -73,6 +86,7 @@ const authStore = useAuthStore()
 
 const router = useRouter()
 async function handleSubmit() {
+  if (loading.value) return
   startLoading()
   const [err] = await to(formRef.value!.validate())
 
@@ -88,6 +102,7 @@ async function handleSubmit() {
   window.$message.success('修改密码成功，请重新登录')
   authStore.reset()
   routerReplaceToLogin(router.currentRoute.value.fullPath)
+  show.value = false
   return true
 }
 </script>

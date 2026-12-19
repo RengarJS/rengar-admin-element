@@ -1,7 +1,7 @@
 <template>
-  <NCard class="h-full">
+  <ElCard class="h-full" :body-style="{ height: '100%', padding: 0 }">
     <iframe src="https://es-toolkit.slash.page/" class="size-full"></iframe>
-  </NCard>
+  </ElCard>
 </template>
 
 <script setup lang="ts">

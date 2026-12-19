@@ -1,30 +1,43 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="dialog"
+  <ElDialog
+    append-to-body
+    v-model="show"
     title="修改密码"
-    positive-text="确定"
-    negative-text="取消"
-    :loading
-    @after-enter="handleOpen"
-    @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    @opened="handleOpen"
+    @closed="handleClose"
+    width="min(480px, 92vw)"
+    :show-close="!loading"
+    :close-on-click-modal="!loading"
+    :close-on-press-escape="!loading"
   >
-    <NForm ref="formRef" :model="formValue" :rules class="my-8" size="small" label-placement="left" label-width="auto">
-      <NFormItem path="newPassword" label="新密码">
-        <NInput v-model:value="formValue.newPassword" type="password" placeholder="请输入新密码" />
-      </NFormItem>
-      <NFormItem path="confirmPassword" label="确认密码">
-        <NInput v-model:value="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
-      </NFormItem>
-    </NForm>
-  </NModal>
+    <ElForm
+      @submit.prevent
+      ref="formRef"
+      :model="formValue"
+      :rules
+      class="my-8"
+      size="small"
+      label-position="left"
+      label-width="auto"
+    >
+      <ElFormItem prop="newPassword" label="新密码">
+        <ElInput v-model="formValue.newPassword" type="password" placeholder="请输入新密码" />
+      </ElFormItem>
+      <ElFormItem prop="confirmPassword" label="确认密码">
+        <ElInput v-model="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
+      </ElFormItem>
+    </ElForm>
+    <template #footer>
+      <ElButton :disabled="loading" @click="show = false">取消</ElButton>
+      <ElButton type="primary" :loading="loading" @click="handleSubmit">确定</ElButton>
+    </template>
+  </ElDialog>
 </template>
 
 <script setup lang="tsx">
 import { userPasswordApi } from '@/api/setting/user'
 
-import { type FormRules, type FormInst } from 'naive-ui'
+import { type FormRules, type FormInstance } from 'element-plus'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {
@@ -40,12 +53,12 @@ const formValue = ref<Api.Setting.PasswordDTO>({
   newPassword: '',
   confirmPassword: '',
 })
-const formRef = useTemplateRef<FormInst>('formRef')
+const formRef = useTemplateRef<FormInstance>('formRef')
 const rules: FormRules = {
   newPassword: {
     required: true,
     message: '请输入新密码',
-    trigger: ['blur', 'input'],
+    trigger: ['blur', 'change'],
   },
   confirmPassword: {
     required: true,
@@ -58,11 +71,12 @@ const rules: FormRules = {
       }
       return true
     },
-    trigger: ['blur', 'input'],
+    trigger: ['blur', 'change'],
   },
 }
 
 function handleClose() {
+  formRef.value?.clearValidate()
   formValue.value = {
     id: 0,
     newPassword: '',
@@ -78,6 +92,7 @@ function handleOpen() {
 
 const loading = ref(false)
 async function handleSubmit() {
+  if (loading.value) return
   const [validErr] = await to(formRef.value!.validate())
   if (validErr) return false
   loading.value = true
@@ -85,6 +100,7 @@ async function handleSubmit() {
   loading.value = false
   if (err) return
   window.$message?.success('修改密码成功')
+  show.value = false
   return true
 }
 </script>

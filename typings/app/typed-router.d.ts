@@ -45,6 +45,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/docs/element-plus/': RouteRecordInfo<
+      '/docs/element-plus/',
+      '/docs/element-plus',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/docs/element-plus-components/': RouteRecordInfo<
+      '/docs/element-plus-components/',
+      '/docs/element-plus-components',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/docs/es-toolkit/': RouteRecordInfo<
       '/docs/es-toolkit/',
       '/docs/es-toolkit',
@@ -202,6 +216,8 @@ declare module 'vue-router/auto-routes' {
     }
     'src/views/docs/_parent.vue': {
       routes:
+        | '/docs/element-plus-components/'
+        | '/docs/element-plus/'
         | '/docs/es-toolkit/'
         | '/docs/naive-ui-components/'
         | '/docs/naive-ui/'
@@ -214,6 +230,22 @@ declare module 'vue-router/auto-routes' {
         | '/docs/vueuse/'
       views:
         | 'default'
+      pathParamNames:
+        | never
+    }
+    'src/views/docs/element-plus/index.vue': {
+      routes:
+        | '/docs/element-plus/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/docs/element-plus-components/index.vue': {
+      routes:
+        | '/docs/element-plus-components/'
+      views:
+        | never
       pathParamNames:
         | never
     }

@@ -35,8 +35,8 @@ export default defineConfig(({ mode }) => {
                 test: /node_modules[\\/](vue|vue-router|pinia)/,
               },
               {
-                name: 'naive-ui',
-                test: /node_modules[\\/]naive-ui/,
+                name: 'element-plus',
+                test: /node_modules[\\/]element-plus/,
               },
             ],
           },

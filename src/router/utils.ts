@@ -47,3 +47,7 @@ export function getPageKey(record: RouteRecordNormalized) {
 export function hasNoLayout(layout: RouteMeta['layout']) {
   return layout === false || (typeof layout === 'object' && layout?.name === false)
 }
+
+export function resolveLegacyDocumentPath(path: string) {
+  return path.replace(/^\/docs\/naive-ui(?=-components(?:[/?#]|$)|[/?#]|$)/, '/docs/element-plus')
+}

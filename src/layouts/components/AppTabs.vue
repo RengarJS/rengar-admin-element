@@ -4,7 +4,7 @@
       <div
         v-if="showBack"
         class="back-container h-full flex-center-x cursor-pointer gap-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-800"
-        style="border-right: solid 1px var(--n-border-color)"
+        style="border-right: solid 1px var(--el-border-color)"
         @click="handleBack"
       >
         <IMaterialSymbolsArrowBackIosNew></IMaterialSymbolsArrowBackIosNew>
@@ -33,41 +33,47 @@
           ]"
           :ref="(el) => setItemRef(el as HTMLElement, item.fullPath)"
           @click="handleJump(item.fullPath)"
-          @contextmenu.prevent="handleRightClick(item.fullPath)"
         >
-          <NDropdown
-            trigger="manual"
-            :options="renderOptions(item, index)"
-            :show="dropdownVisible[item.fullPath]"
-            :on-clickoutside="handleCloseDropdown"
-            @select="(key) => handleSelect(key, item)"
-          >
+          <ElDropdown trigger="contextmenu" @command="(key) => handleSelect(key, item)">
             <div
               class="flex items-center gap-2 rounded-lg px-3 py-1"
               :class="[item.fullPath === route.fullPath ? '' : 'hover:bg-zinc-100 dark:hover:bg-zinc-700']"
             >
               <MenuIcon :options="item" class="handle cursor-move"></MenuIcon>
-              <div class="w-max-[60px] overflow-hidden whitespace-nowrap">{{ item.title }}</div>
+              <div class="max-w-[120px] truncate whitespace-nowrap">{{ item.title }}</div>
               <div
                 v-if="!item.fixedInTab"
                 class="i-material-symbols:close-rounded hover:i-material-symbols:cancel-rounded cursor-pointer text-lg"
                 @click.stop="tabStore.removeTabsAction(item)"
               ></div>
             </div>
-          </NDropdown>
+            <template #dropdown>
+              <ElDropdownMenu>
+                <ElDropdownItem
+                  v-for="option in renderOptions(item, index)"
+                  :key="option.key"
+                  :command="option.key"
+                  :disabled="option.disabled"
+                >
+                  <component :is="option.icon" />{{ option.label }}
+                </ElDropdownItem>
+              </ElDropdownMenu>
+            </template>
+          </ElDropdown>
         </div>
       </TransitionGroup>
     </VueDraggable>
 
-    <div class="h-full flex items-center gap-4 px-4 text-lg" style="border-left: solid 1px var(--n-border-color)">
-      <NTooltip v-if="isPc" placement="bottom">
-        <template #trigger>
-          <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.refreshRouterView">
-            <div class="i-ooui-reload"></div>
-          </div>
+    <div class="h-full flex items-center gap-4 px-4 text-lg" style="border-left: solid 1px var(--el-border-color)">
+      <ElTooltip v-if="isPc" placement="bottom">
+        <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.refreshRouterView">
+          <div class="i-ooui-reload"></div>
+        </div>
+
+        <template #content>
+          <span>刷新</span>
         </template>
-        <span>刷新</span>
-      </NTooltip>
+      </ElTooltip>
       <div
         v-else
         class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary"
@@ -76,15 +82,16 @@
         <div class="i-ooui-reload"></div>
       </div>
 
-      <NTooltip v-if="isPc" placement="bottom">
-        <template #trigger>
-          <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="toggle">
-            <div v-if="isFullscreen" class="i-ooui-exit-fullscreen"></div>
-            <div v-else class="i-ooui-full-screen"></div>
-          </div>
+      <ElTooltip v-if="isPc" placement="bottom">
+        <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="toggle">
+          <div v-if="isFullscreen" class="i-ooui-exit-fullscreen"></div>
+          <div v-else class="i-ooui-full-screen"></div>
+        </div>
+
+        <template #content>
+          <span>内容全屏</span>
         </template>
-        <span>内容全屏</span>
-      </NTooltip>
+      </ElTooltip>
     </div>
   </div>
 </template>
@@ -93,7 +100,6 @@
 import { useTabStore, useAppStore } from '@/stores'
 import { useWindowSize, useDebounceFn, useFullscreen } from '@vueuse/core'
 import { VueDraggable } from 'vue-draggable-plus'
-import type { DropdownOption } from 'naive-ui'
 import type { Directive } from 'vue'
 
 const route = useRoute()
@@ -180,7 +186,7 @@ const vDragscroll: Directive<DragScrollHTMLElement> = {
 const tabStore = useTabStore()
 const { tabsList } = storeToRefs(tabStore)
 
-function renderOptions(tab: App.Tab, index: number): DropdownOption[] {
+function renderOptions(tab: App.Tab, index: number) {
   return [
     {
       label: '关闭',
@@ -213,24 +219,7 @@ function renderOptions(tab: App.Tab, index: number): DropdownOption[] {
   ]
 }
 
-const dropdownVisible = reactive<Record<string, boolean>>({})
-
-function handleCloseDropdown() {
-  // 隐藏其他下拉菜单
-  Object.keys(dropdownVisible).forEach((key) => {
-    dropdownVisible[key] = false
-  })
-}
-
-function handleRightClick(fullPath: string) {
-  handleCloseDropdown()
-
-  // 显示当前下拉菜单
-  dropdownVisible[fullPath] = true
-}
-
 function handleSelect(key: string, tab: App.Tab) {
-  handleCloseDropdown()
   switch (key) {
     case 'closeCurrent':
       tabStore.removeTabsAction(tab)

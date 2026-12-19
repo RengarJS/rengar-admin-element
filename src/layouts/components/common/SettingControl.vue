@@ -1,12 +1,13 @@
 <template>
-  <NTooltip v-if="appStore.isPc" placement="bottom">
-    <template #trigger>
-      <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.toggleConfigDrawer">
-        <IClaritySettingsLine></IClaritySettingsLine>
-      </div>
+  <ElTooltip v-if="appStore.isPc" placement="bottom">
+    <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.toggleConfigDrawer">
+      <IClaritySettingsLine></IClaritySettingsLine>
+    </div>
+
+    <template #content>
+      <span>系统配置</span>
     </template>
-    <span>系统配置</span>
-  </NTooltip>
+  </ElTooltip>
 
   <div v-else class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.toggleConfigDrawer">
     <IClaritySettingsLine></IClaritySettingsLine>

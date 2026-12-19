@@ -1,86 +1,60 @@
 <template>
-  <NMenu
-    v-model:value="value"
-    :mode
-    :options="menus"
-    :collapsed
-    :collapsed-width="appStore.systemConfig.asideCollapseWidth"
-    :children-field="childrenField"
-    :indent="20"
-    responsive
-    @update:value="handleValueChange"
-  ></NMenu>
+  <ElMenu
+    ref="menuRef"
+    :default-active="value"
+    :mode="mode"
+    :collapse="mode === 'vertical' && collapsed"
+    :class="{ 'app-layout-inverted': inverted }"
+    :popper-class="inverted ? 'app-layout-inverted' : ''"
+    class="app-menu w-full"
+    @select="handleSelect"
+  >
+    <SysMenuItem v-for="item in data" :key="item.path" :item="item" :flat="childrenField !== 'children'" />
+  </ElMenu>
 </template>
 
-<script setup lang="tsx">
-import { type MenuOption } from 'naive-ui'
-import { RouterLink } from 'vue-router'
+<script setup lang="ts">
 import type { MenuRoute } from '@/router/utils'
-import MenuIcon from '@/components/MenuIcon/index.vue'
-import { useAppStore } from '@/stores'
-
-const appStore = useAppStore()
-
-const emit = defineEmits<{
-  change: [val: string]
-}>()
+import type { MenuInstance } from 'element-plus'
+import SysMenuItem from './SysMenuItem.vue'
 
 const {
   childrenField = 'children',
   mode = 'vertical',
   data,
-  collapsed,
+  collapsed = false,
+  inverted = false,
 } = defineProps<{
   mode?: 'horizontal' | 'vertical'
   data: MenuRoute[]
   collapsed?: boolean
   childrenField?: string
+  inverted?: boolean
 }>()
-
 const value = defineModel<string>('active')
+const emit = defineEmits<{ change: [val: string] }>()
+const router = useRouter()
+const menuRef = useTemplateRef<MenuInstance>('menuRef')
 
-const menus = computed(() => {
-  return generateMenus(data)
-})
-
-function renderLabel(route: MenuRoute) {
-  if (route.meta?.href) {
-    return (
-      <a href={route.meta.href} target="_blank">
-        {route.meta?.title}
-      </a>
-    )
+function findMenu(items: MenuRoute[], path: string): MenuRoute | undefined {
+  for (const item of items) {
+    if (item.path === path) return item
+    const child = item.children && findMenu(item.children, path)
+    if (child) return child
   }
-
-  return !route.children ? (
-    <RouterLink to={route.path}>{route.meta?.title}</RouterLink>
-  ) : (
-    <span>{route.meta?.title}</span>
-  )
 }
 
-function generateMenus(routes: MenuRoute[]): MenuOption[] {
-  return routes.map((route) => {
-    const menuOption: MenuOption = {
-      label: () => renderLabel(route),
-      key: route.path,
-      icon: () => {
-        return <MenuIcon options={route.meta}></MenuIcon>
-      },
-      meta: route.meta,
-    }
-
-    if (route.children && route.children.length > 0) {
-      menuOption.children = generateMenus(route.children)
-    }
-
-    return menuOption
-  })
-}
-
-function handleValueChange(val: string) {
-  emit('change', val)
+function handleSelect(path: string) {
+  const item = findMenu(data, path)
+  if (!item) return
+  if (item.meta.href) {
+    window.open(item.meta.href, '_blank', 'noopener,noreferrer')
+    menuRef.value?.updateActiveIndex(value.value || '')
+  } else if (childrenField !== 'children' && item.children?.length) {
+    value.value = path
+  } else {
+    router.push(path)
+  }
+  emit('change', path)
 }
 </script>
-
-<style scoped></style>

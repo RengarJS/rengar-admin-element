@@ -1,12 +1,13 @@
 <template>
-  <NTooltip v-if="appStore.isPc" placement="bottom">
-    <template #trigger>
-      <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.openSearchModal">
-        <IRiSearchLine></IRiSearchLine>
-      </div>
+  <ElTooltip v-if="appStore.isPc" placement="bottom">
+    <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.openSearchModal">
+      <IRiSearchLine></IRiSearchLine>
+    </div>
+
+    <template #content>
+      <span>搜索</span>
     </template>
-    <span>搜索</span>
-  </NTooltip>
+  </ElTooltip>
   <div v-else class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.openSearchModal">
     <IRiSearchLine></IRiSearchLine>
   </div>
