@@ -1,6 +1,6 @@
 <template>
-  <div class="app-layout h-screen">
-    <div
+  <ElContainer class="app-layout h-screen" direction="vertical">
+    <ElHeader
       :class="{ 'app-layout-inverted': userConfig.invertedHeader }"
       :style="{
         height: numberToPx(userConfig.headerHeight),
@@ -17,16 +17,17 @@
           v-model:active="menuStore.topActiveName"
         />
       </AppHeader>
-    </div>
+    </ElHeader>
 
-    <div
+    <ElContainer
       :style="{
         top: numberToPx(userConfig.headerHeight),
         bottom: 0,
       }"
       class="app-layout absolute inset-x-0 flex"
+      direction="horizontal"
     >
-      <aside
+      <ElAside
         v-if="showAppAside"
         :class="{ 'app-layout-inverted': userConfig.invertedAside }"
         :style="{
@@ -40,10 +41,10 @@
           :data="menuStore.subMenuRoutes"
           :collapsed="systemConfig.asideCollapse"
         />
-      </aside>
+      </ElAside>
 
-      <div class="app-layout">
-        <div
+      <ElContainer class="app-layout" direction="vertical">
+        <ElHeader
           v-if="userConfig.showTabs"
           :style="{
             height: numberToPx(userConfig.tabHeight),
@@ -51,17 +52,17 @@
           class="app-layout-header"
         >
           <AppTabs />
-        </div>
+        </ElHeader>
 
-        <main
+        <ElMain
           class="app-layout-content"
           :style="layoutContentStyle"
-          :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+          :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
         >
           <AppRouterView v-if="showRouterView" />
-        </main>
+        </ElMain>
 
-        <footer
+        <ElFooter
           v-if="userConfig.showFooter"
           :style="{
             height: numberToPx(userConfig.footerHeight),
@@ -69,17 +70,18 @@
           class="app-layout-footer"
         >
           <AppFooter />
-        </footer>
-      </div>
-    </div>
+        </ElFooter>
+      </ElContainer>
+    </ElContainer>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </div>
+  </ElContainer>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

@@ -1,35 +1,24 @@
 <template>
   <div>
     <div class="flex flex-col gap-2 p-2">
-      <template v-if="!appStore.systemConfig.asideCollapse">
+      <ElTooltip
+        v-for="item in data"
+        :key="item.path"
+        placement="right"
+        :disabled="!appStore.systemConfig.asideCollapse"
+      >
         <div
-          v-for="item in data"
-          :key="item.path"
           class="aspect-ratio-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
-          :class="getClass(item)"
+          :class="[getClass(item), { 'menu-item-collapsed': appStore.systemConfig.asideCollapse }]"
           @click="handleClick(item)"
         >
-          <MenuIcon :options="item.meta" class="text-2xl"></MenuIcon>
+          <MenuIcon :options="item.meta" class="menu-item-icon text-2xl"></MenuIcon>
 
-          <div class="truncate">{{ item.meta?.title }}</div>
+          <div class="menu-item-title truncate">{{ item.meta?.title }}</div>
         </div>
-      </template>
 
-      <template v-else>
-        <ElTooltip v-for="item in data" :key="item.path" placement="right">
-          <div
-            class="aspect-ratio-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
-            :class="getClass(item)"
-            @click="handleClick(item)"
-          >
-            <MenuIcon :options="item.meta" class="text-2xl"></MenuIcon>
-          </div>
-
-          <template #content>
-            {{ item.meta?.title }}
-          </template>
-        </ElTooltip>
-      </template>
+        <template #content>{{ item.meta?.title }}</template>
+      </ElTooltip>
     </div>
   </div>
 </template>
@@ -75,4 +64,32 @@ function handleClick(item: MenuRoute) {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.menu-item-icon {
+  transition: transform 0.25s ease;
+}
+
+.menu-item-title {
+  max-height: 24px;
+  opacity: 1;
+  transition:
+    max-height 0.25s ease,
+    opacity 0.15s ease;
+}
+
+.menu-item-collapsed .menu-item-icon {
+  transform: scale(1.15);
+}
+
+.menu-item-collapsed .menu-item-title {
+  max-height: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item-icon,
+  .menu-item-title {
+    transition: none;
+  }
+}
+</style>

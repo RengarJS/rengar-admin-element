@@ -73,12 +73,10 @@
 
     <div>
       <ElDivider>路由动画</ElDivider>
-      <ElRadioGroup v-model="userConfig.transitionName">
-        <div class="grid grid-cols-2 gap-2">
-          <div v-for="item in transitionOptions" :key="item.value">
-            <ElRadioButton :value="item.value">{{ item.label }}</ElRadioButton>
-          </div>
-        </div>
+      <ElRadioGroup v-model="userConfig.transitionName" class="transition-options">
+        <ElRadioButton v-for="item in transitionOptions" :key="item.value" :value="item.value">
+          {{ item.label }}
+        </ElRadioButton>
       </ElRadioGroup>
     </div>
 
@@ -229,4 +227,22 @@ function handleReset() {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.transition-options {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+}
+
+.transition-options :deep(.el-radio-button__inner) {
+  width: 100%;
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--el-border-radius-base);
+}
+
+.transition-options :deep(.el-radio-button.is-active .el-radio-button__inner) {
+  border-color: var(--el-color-primary);
+  box-shadow: none;
+}
+</style>

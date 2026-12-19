@@ -1,6 +1,6 @@
 <template>
-  <div class="app-layout flex h-screen">
-    <aside
+  <ElContainer class="app-layout flex h-screen" direction="horizontal">
+    <ElAside
       v-if="isPc"
       :class="{ 'app-layout-inverted': userConfig.invertedAside }"
       :style="{
@@ -26,9 +26,9 @@
           />
         </div>
       </div>
-    </aside>
-    <div class="app-layout">
-      <div
+    </ElAside>
+    <ElContainer class="app-layout" direction="vertical">
+      <ElHeader
         :class="{ 'app-layout-inverted': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
@@ -38,8 +38,8 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </div>
-      <div
+      </ElHeader>
+      <ElHeader
         v-if="userConfig.showTabs"
         :style="{
           height: numberToPx(userConfig.tabHeight),
@@ -47,15 +47,15 @@
         class="app-layout-header"
       >
         <AppTabs />
-      </div>
-      <main
+      </ElHeader>
+      <ElMain
         class="app-layout-content"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </main>
-      <footer
+      </ElMain>
+      <ElFooter
         v-if="userConfig.showFooter"
         :style="{
           height: numberToPx(userConfig.footerHeight),
@@ -63,16 +63,17 @@
         class="app-layout-footer"
       >
         <AppFooter />
-      </footer>
-    </div>
+      </ElFooter>
+    </ElContainer>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </div>
+  </ElContainer>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

@@ -1,6 +1,6 @@
 <template>
-  <div class="app-layout flex h-screen">
-    <aside
+  <ElContainer class="app-layout flex h-screen" direction="horizontal">
+    <ElAside
       v-if="isPc"
       :class="{ 'app-layout-inverted': userConfig.invertedAside }"
       :style="{
@@ -29,10 +29,10 @@
           />
         </div>
       </div>
-    </aside>
+    </ElAside>
 
     <Transition name="fixed-submenu">
-      <aside
+      <ElAside
         v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
         :class="{ 'app-layout-inverted': userConfig.invertedAside }"
         :style="{
@@ -48,7 +48,7 @@
             }"
           >
             <div class="h-full flex items-center justify-between px-4">
-              <SysLogo v-if="!systemConfig.asideCollapse" :show-logo="false" />
+              <SysLogo :show-logo="false" :show-title="!systemConfig.asideCollapse" />
               <div class="px-2">
                 <ElTooltip placement="bottom">
                   <div class="flex-center p-1">
@@ -74,10 +74,10 @@
             />
           </div>
         </div>
-      </aside>
+      </ElAside>
     </Transition>
-    <div class="app-layout">
-      <div
+    <ElContainer class="app-layout" direction="vertical">
+      <ElHeader
         :class="{ 'app-layout-inverted': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
@@ -87,8 +87,8 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </div>
-      <div
+      </ElHeader>
+      <ElHeader
         v-if="userConfig.showTabs"
         :style="{
           height: numberToPx(userConfig.tabHeight),
@@ -96,15 +96,15 @@
         class="app-layout-header"
       >
         <AppTabs />
-      </div>
-      <main
+      </ElHeader>
+      <ElMain
         class="app-layout-content"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </main>
-      <footer
+      </ElMain>
+      <ElFooter
         v-if="userConfig.showFooter"
         :style="{
           height: numberToPx(userConfig.footerHeight),
@@ -112,20 +112,21 @@
         class="app-layout-footer"
       >
         <AppFooter />
-      </footer>
+      </ElFooter>
 
       <Transition name="floating-submenu">
-        <div
+        <ElContainer
           v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
-          ref="target"
+          :ref="(el) => (target = el ? (el as ComponentPublicInstance).$el : null)"
           class="app-layout absolute inset-x-0 bottom-0 z-10 shadow-lg"
           :style="{
             left: 0,
             top: 0,
             width: numberToPx(userConfig.asideWidth),
           }"
+          direction="vertical"
         >
-          <div
+          <ElHeader
             :class="{ 'app-layout-inverted': userConfig.invertedAside }"
             :style="{
               height: numberToPx(userConfig.headerHeight),
@@ -149,8 +150,8 @@
                 </ElTooltip>
               </div>
             </div>
-          </div>
-          <aside
+          </ElHeader>
+          <ElAside
             :style="{
               top: numberToPx(userConfig.headerHeight),
               bottom: 0,
@@ -163,18 +164,19 @@
               v-model:active="menuStore.activeMenu"
               @change="handleSubmenuChange"
             />
-          </aside>
-        </div>
+          </ElAside>
+        </ElContainer>
       </Transition>
-    </div>
+    </ElContainer>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </div>
+  </ElContainer>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -218,7 +220,7 @@ const showAsideControl = computed(() => {
 })
 
 const showSubMenu = ref(false)
-const target = useTemplateRef<HTMLElement>('target')
+const target = ref<HTMLElement | null>(null)
 
 onClickOutside(target, () => {
   showSubMenu.value = false
