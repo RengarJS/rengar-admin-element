@@ -16,21 +16,12 @@ const layoutComponent = computed(() => getLayout(appStore.userConfig.layoutMode)
 @media (prefers-reduced-motion: no-preference) {
   .layout-enter-active,
   .layout-leave-active {
-    transition: transform 0.25s ease;
+    transition: transform var(--r-layout-transition-duration, 300ms);
   }
 
-  .layout-enter-active :deep(.app-layout-aside),
-  .layout-leave-active :deep(.app-layout-aside) {
-    overflow: hidden;
-    transition:
-      width 0.25s ease,
-      max-width 0.25s ease;
-  }
-
-  .layout-enter-from :deep(.app-layout-aside),
-  .layout-leave-to :deep(.app-layout-aside) {
+  .layout-enter-from :deep(.r-layout-sider),
+  .layout-leave-to :deep(.r-layout-sider) {
     width: 0 !important;
-    max-width: 0 !important;
   }
 }
 </style>

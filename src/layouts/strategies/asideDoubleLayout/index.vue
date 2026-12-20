@@ -1,15 +1,17 @@
 <template>
-  <ElContainer class="app-layout flex h-screen" direction="horizontal">
-    <ElAside
+  <RLayout embedded has-sider class="h-screen">
+    <RLayoutSider
       v-if="isPc"
       :class="{ 'app-layout-inverted': userConfig.invertedAside }"
+      :inverted="userConfig.invertedAside"
+      :width="systemConfig.doubleFirstAideWidth"
+      bordered
       :style="{
-        width: numberToPx(
-          systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : systemConfig.doubleFirstAideWidth,
-        ),
         zIndex: 2,
       }"
-      class="app-layout-aside"
+      :collapsed="systemConfig.asideCollapse"
+      :collapsed-width="systemConfig.asideCollapseWidth"
+      content-style="min-width: 0"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -29,17 +31,21 @@
           />
         </div>
       </div>
-    </ElAside>
+    </RLayoutSider>
 
     <Transition name="fixed-submenu">
-      <ElAside
+      <RLayoutSider
         v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
         :class="{ 'app-layout-inverted': userConfig.invertedAside }"
+        :inverted="userConfig.invertedAside"
+        :width="userConfig.asideWidth"
+        bordered
         :style="{
-          width: numberToPx(systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : userConfig.asideWidth),
           zIndex: 2,
         }"
-        class="app-layout-aside"
+        :collapsed="systemConfig.asideCollapse"
+        :collapsed-width="systemConfig.asideCollapseWidth"
+        content-style="min-width: 0"
       >
         <div class="h-full w-full flex flex-col">
           <div
@@ -74,64 +80,67 @@
             />
           </div>
         </div>
-      </ElAside>
+      </RLayoutSider>
     </Transition>
-    <ElContainer class="app-layout" direction="vertical">
-      <ElHeader
+    <RLayout>
+      <RLayoutHeader
         :class="{ 'app-layout-inverted': userConfig.invertedHeader }"
+        :inverted="userConfig.invertedHeader"
+        bordered
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
-        class="app-layout-header"
       >
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </ElHeader>
-      <ElHeader
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
+        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
-        class="app-layout-header"
       >
         <AppTabs />
-      </ElHeader>
-      <ElMain
-        class="app-layout-content"
-        :style="layoutContentStyle"
+      </RLayoutHeader>
+      <RLayoutContent
+        :content-style="{
+          height: '100%',
+        }"
+        :style="{ padding: numberToPx(userConfig.gap) }"
         :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </ElMain>
-      <ElFooter
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
+        bordered
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
-        class="app-layout-footer"
       >
         <AppFooter />
-      </ElFooter>
+      </RLayoutFooter>
 
       <Transition name="floating-submenu">
-        <ElContainer
+        <RLayout
           v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
-          :ref="(el) => (target = el ? (el as ComponentPublicInstance).$el : null)"
-          class="app-layout absolute inset-x-0 bottom-0 z-10 shadow-lg"
+          ref="target"
+          position="absolute"
+          class="shadow-lg"
           :style="{
-            left: 0,
-            top: 0,
+            right: 'auto',
+            zIndex: 10,
             width: numberToPx(userConfig.asideWidth),
           }"
-          direction="vertical"
         >
-          <ElHeader
+          <RLayoutHeader
             :class="{ 'app-layout-inverted': userConfig.invertedAside }"
+            :inverted="userConfig.invertedAside"
             :style="{
               height: numberToPx(userConfig.headerHeight),
             }"
-            class="app-layout-header"
           >
             <div class="h-full flex items-center justify-between px-4">
               <SysLogo :show-logo="false" />
@@ -150,33 +159,32 @@
                 </ElTooltip>
               </div>
             </div>
-          </ElHeader>
-          <ElAside
-            :style="{
-              top: numberToPx(userConfig.headerHeight),
-              bottom: 0,
-            }"
+          </RLayoutHeader>
+          <RLayoutSider
             :class="{ 'app-layout-inverted': userConfig.invertedAside }"
-            class="app-layout-aside absolute inset-x-0"
+            :inverted="userConfig.invertedAside"
+            width="100%"
+            :style="{ flex: '1 1 0%' }"
           >
             <SysSubMenu
               :data="menuStore.subMenuRoutes"
               v-model:active="menuStore.activeMenu"
               @change="handleSubmenuChange"
             />
-          </ElAside>
-        </ElContainer>
+          </RLayoutSider>
+        </RLayout>
       </Transition>
-    </ElContainer>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </ElContainer>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -199,15 +207,6 @@ const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, isMobile, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
 
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: `calc(${numberToPx(userConfig.value.headerHeight)} + ${userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px'})`,
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
-
 const showAppBreadcrumb = computed(() => {
   if (!userConfig.value.showBreadcrumb) return false
   if (isMobile.value) return false
@@ -220,7 +219,7 @@ const showAsideControl = computed(() => {
 })
 
 const showSubMenu = ref(false)
-const target = ref<HTMLElement | null>(null)
+const target = useTemplateRef<ComponentPublicInstance>('target')
 
 onClickOutside(target, () => {
   showSubMenu.value = false
@@ -247,18 +246,9 @@ function handleFirstLevenChange(show: boolean) {
 
 <style scoped>
 @media (prefers-reduced-motion: no-preference) {
-  .fixed-submenu-enter-active,
-  .fixed-submenu-leave-active {
-    overflow: hidden;
-    transition:
-      width 0.25s ease,
-      max-width 0.25s ease;
-  }
-
   .fixed-submenu-enter-from,
   .fixed-submenu-leave-to {
     width: 0 !important;
-    max-width: 0 !important;
   }
 
   .floating-submenu-enter-active,

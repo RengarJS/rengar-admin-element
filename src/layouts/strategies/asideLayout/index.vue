@@ -1,12 +1,13 @@
 <template>
-  <ElContainer class="app-layout flex h-screen" direction="horizontal">
-    <ElAside
+  <RLayout embedded has-sider class="h-screen">
+    <RLayoutSider
       v-if="isPc"
       :class="{ 'app-layout-inverted': userConfig.invertedAside }"
-      :style="{
-        width: numberToPx(systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : userConfig.asideWidth),
-      }"
-      class="app-layout-aside"
+      :inverted="userConfig.invertedAside"
+      :width="userConfig.asideWidth"
+      bordered
+      :collapsed="systemConfig.asideCollapse"
+      :collapsed-width="systemConfig.asideCollapseWidth"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -26,54 +27,58 @@
           />
         </div>
       </div>
-    </ElAside>
-    <ElContainer class="app-layout" direction="vertical">
-      <ElHeader
+    </RLayoutSider>
+    <RLayout>
+      <RLayoutHeader
         :class="{ 'app-layout-inverted': userConfig.invertedHeader }"
+        :inverted="userConfig.invertedHeader"
+        bordered
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
-        class="app-layout-header"
       >
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </ElHeader>
-      <ElHeader
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
+        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
-        class="app-layout-header"
       >
         <AppTabs />
-      </ElHeader>
-      <ElMain
-        class="app-layout-content"
-        :style="layoutContentStyle"
+      </RLayoutHeader>
+      <RLayoutContent
+        :content-style="{
+          height: '100%',
+        }"
+        :style="{ padding: numberToPx(userConfig.gap) }"
         :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </ElMain>
-      <ElFooter
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
+        bordered
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
-        class="app-layout-footer"
       >
         <AppFooter />
-      </ElFooter>
-    </ElContainer>
+      </RLayoutFooter>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </ElContainer>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -92,15 +97,6 @@ const menuStore = useMenuStore()
 const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, isMobile, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
-
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: `calc(${numberToPx(userConfig.value.headerHeight)} + ${userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px'})`,
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
 
 const showAppBreadcrumb = computed(() => {
   if (!userConfig.value.showBreadcrumb) return false

@@ -1,0 +1,46 @@
+:root {
+  --r-layout-color: var(--el-bg-color);
+  --r-layout-embedded-color: var(--el-bg-color-page);
+  --r-layout-header-color: var(--el-bg-color);
+  --r-layout-sider-color: var(--el-bg-color);
+  --r-layout-footer-color: var(--el-bg-color);
+  --r-layout-text: var(--el-text-color-primary);
+  --r-layout-border: var(--el-border-color-light);
+  --r-layout-inverted-color: #181818;
+  --r-layout-inverted-text: #f0f0f0;
+}
+
+:root.dark {
+  --r-layout-inverted-color: #fff;
+  --r-layout-inverted-text: #303133;
+}
+
+.r-layout--inverted.app-layout-inverted {
+  --r-layout-border: var(--el-border-color-light);
+}
+
+html:not(.dark) .app-layout-inverted {
+  --el-bg-color: #181818;
+  --el-text-color-primary: #f0f0f0;
+  --el-text-color-regular: #cfd3dc;
+  --el-border-color-light: #414243;
+  --el-menu-bg-color: #181818;
+  --el-menu-hover-bg-color: #292929;
+  --el-menu-text-color: #e5eaf3;
+  color: var(--el-text-color-primary);
+}
+
+html.dark .app-layout-inverted {
+  --el-bg-color: #fff;
+  --el-text-color-primary: #303133;
+  --el-text-color-regular: #606266;
+  --el-border-color-light: #e4e7ed;
+  --el-menu-bg-color: #fff;
+  --el-menu-hover-bg-color: #f5f7fa;
+  --el-menu-text-color: #303133;
+  color: var(--el-text-color-primary);
+}
+
+.app-layout-inverted .el-breadcrumb__inner {
+  color: var(--el-text-color-regular);
+}
