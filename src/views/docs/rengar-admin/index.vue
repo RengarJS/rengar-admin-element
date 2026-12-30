@@ -1,6 +1,6 @@
 <template>
   <ElCard class="h-full" :body-style="{ height: '100%', padding: 0 }">
-    <iframe src="https://www.rengar.site/doc" class="size-full"></iframe>
+    <iframe src="https://rengar-admin-docs.rengarjs.cn" class="size-full"></iframe>
   </ElCard>
 </template>
 
