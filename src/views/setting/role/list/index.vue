@@ -13,8 +13,8 @@
         <template #default="{ row }">
           <ElSpace>
             <ElButton v-role="'btn0012'" type="primary" @click="handleEdit(row as Api.Setting.Role)">编辑</ElButton>
-            <ElButton v-role="'btn0014'" type="primary" @click="handleConfigPermmsion(row as Api.Setting.Role)"
-              >权限配置</ElButton
+            <ElButton v-role="'btn0014'" type="primary" @click="handleConfigRole(row as Api.Setting.Role)"
+              >角色配置</ElButton
             >
             <ElButton v-role="'btn0013'" type="danger" @click="handleDelete(row as Api.Setting.Role)">删除</ElButton>
           </ElSpace>
@@ -109,7 +109,7 @@ function handleDelete(data: Api.Setting.Role) {
 }
 
 const { routerPushByName } = useRouterHook()
-function handleConfigPermmsion(row: Api.Setting.Role) {
+function handleConfigRole(row: Api.Setting.Role) {
   routerPushByName('/setting/role/config/[id]', {
     params: {
       id: row.id,

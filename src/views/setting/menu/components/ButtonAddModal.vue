@@ -2,7 +2,7 @@
   <ElDialog
     append-to-body
     v-model="show"
-    :title="parent ? '添加按钮' : '编辑按钮'"
+    :title="currentButton ? '编辑按钮' : '添加按钮'"
     @closed="handleClose"
     width="min(480px, 92vw)"
     :show-close="!loading"
@@ -37,17 +37,6 @@
           <ElRadio :value="0">禁用</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
-
-      <ElFormItem label="权限">
-        <ElSelect
-          v-model="formData.permissionId"
-          clearable
-          :value-on-clear="null"
-          :options="permissionOptions"
-          :props="{ label: 'path', value: 'id' }"
-          filterable
-        ></ElSelect>
-      </ElFormItem>
     </ElForm>
     <template #footer>
       <ElButton :disabled="loading" @click="show = false">取消</ElButton>
@@ -58,8 +47,6 @@
 
 <script setup lang="tsx">
 import { menuAddApi, menuEditApi, menuDetailApi } from '@/api/setting/menu'
-import { permissionEnabledListApi } from '@/api/setting/permission'
-
 import { type FormRules, type FormInstance } from 'element-plus'
 import { to } from 'await-to-js'
 
@@ -75,14 +62,6 @@ const { parent, currentButton } = defineProps<{
 const emit = defineEmits<{
   success: []
 }>()
-
-const permissionOptions = ref<Recordable[]>([])
-async function getPermissionOptions() {
-  const [err, res] = await to(permissionEnabledListApi())
-  if (err) return
-  permissionOptions.value = res ?? []
-}
-getPermissionOptions()
 
 const formData = ref<Recordable>({
   type: 2,
@@ -102,7 +81,7 @@ async function getDetail() {
 
 const formRef = useTemplateRef<FormInstance>('formRef')
 const rules: FormRules = {
-  name: [{ required: true, message: '请输入菜单名称', trigger: ['blur', 'change'] }],
+  name: [{ required: true, message: '请输入按钮名称', trigger: ['blur', 'change'] }],
   sort: [{ required: true, message: '请输入排序', type: 'number', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '请选择状态', type: 'number', trigger: ['blur', 'change'] }],
 }
@@ -123,7 +102,7 @@ async function handleSubmit() {
   )
   loading.value = false
   if (err) return false
-  window.$message?.success(`${parent ? '新增' : '编辑'}成功`)
+  window.$message?.success(`${currentButton ? '编辑' : '新增'}成功`)
   emit('success')
   show.value = false
   return true
